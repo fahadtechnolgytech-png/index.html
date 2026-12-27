@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Light Motion Share Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Bebas+Neue&family=Pacifico&family=Orbitron:wght@400..900&family=Playfair+Display:wght@400..900&family=Caveat:wght@400..700&family=Righteous&family=Noto+Sans:wght@400..900&family=Noto+Sans+Devanagari:wght@400..900&family=Noto+Sans+Arabic:wght@400..900&family=Noto+Sans+Bengali:wght@400..900&family=Noto+Sans+Tamil:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --panel: #f7f5f2;
+  --ink: #161311;
+  --muted: #6e6760;
+  --line: #e3ddd5;
+  --accent: #e11d2e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  padding-top: max(16px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+[hidden] { display: none !important; }
+.wrap { max-width: 680px; margin: 0 auto; display: grid; gap: 16px; }
+.tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; position: sticky; top: 0; z-index: 2;
+  background: var(--bg); padding: 8px 0;
+}
+.tabs a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px;
+  border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px;
+}
+.tabs a.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0; }
+.note, .foot { margin: 0; color: var(--muted); font-size: 13px; }
+output { display: block; }
+.card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); background: var(--panel); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); min-width: 0; }
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%; padding: 10px 12px; font: inherit; font-size: 16px;
+  color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+}
+textarea { font-size: 15px; }
+input[type="color"] { width: 100%; height: 44px; padding: 4px; border: 1px solid var(--line); background: var(--bg); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="file"] { font-size: 13px; color: var(--muted); }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+canvas#stage, img#photo {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--line); background: #ddd;
+}
+canvas#stage { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+canvas#stage:active { cursor: grabbing; }
+img#photo[hidden] { display: none; }
+.toggle { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+button {
+  font: inherit; font-size: 15px; min-height: 48px; padding: 12px;
+  color: var(--ink); background: var(--bg); border: 1px solid var(--line); cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.small { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+button:disabled { opacity: 0.5; cursor: default; }
+.kfrow {
+  display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); background: var(--bg);
+}
+.kfhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.kfp { display: grid; gap: 6px; }
+.kfp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.kfp .vol input[type="number"] { width: 92px; padding: 8px; font-size: 15px; }
+.kfp .vol button { min-width: 44px; min-height: 44px; font-size: 20px; padding: 6px; }
+.save-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px; border: 1px solid var(--line); background: var(--bg);
+}
+.save-item strong { overflow-wrap: anywhere; }
+.mini { display: flex; gap: 8px; }
+.mini input[type="text"] { flex: 1; min-width: 0; }
+.vol { display: flex; align-items: center; gap: 10px; }
+.vol input[type="range"] { flex: 1; min-width: 0; }
+.vol button { min-width: 52px; font-size: 22px; }
+.meter { height: 14px; background: var(--line); position: relative; overflow: hidden; }
+.meter span { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: var(--accent); }
+textarea#jsonIn { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+@media (max-width: 480px) {
+  .row, .btns { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Light Motion Share Tool</h1>
+    <p class="note">Ye file phone ya computer ke browser (Chrome ya Safari) mein khol kar chalaiye. Yahan Gallery mein save, Share, motion frames aur saved designs poori tarah kaam karte hain.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Pages">
+    <a href="#text">Text</a>
+    <a href="#design">Design</a>
+    <a href="#motion">Motion</a>
+    <a href="#duration">Duration</a>
+    <a href="#glow">Glow</a>
+    <a href="#keys">Keyframes</a>
+    <a href="#photo">Photo aur save</a>
+    <a href="#saves">Saved designs</a>
+  </nav>
+
+  <section class="card page" id="view-text" aria-label="Text page" hidden>
+    <h2>Text, font aur bhasha</h2>
+    <label>Shabd ya lekh (jitna chahein, koi limit nahi)
+      <textarea id="text" rows="5">रोशनी</textarea>
+    </label>
+
+    <label>Bhasha (desh ki language)
+      <select id="lang"></select>
+    </label>
+    <p id="langNote" class="note"></p>
+    <button id="sampleBtn" class="small" type="button">Is bhasha ka sample text daalein</button>
+
+    <label>Font (list se chunein)
+      <select id="face">
+        <option value="Unbounded">Unbounded</option>
+        <option value="Bebas Neue">Bebas Neue</option>
+        <option value="Pacifico">Pacifico</option>
+        <option value="Orbitron">Orbitron</option>
+        <option value="Playfair Display">Playfair Display</option>
+        <option value="Caveat">Caveat</option>
+        <option value="Righteous">Righteous</option>
+        <option value="Noto Sans">Noto Sans (bahut bhashaayein)</option>
+        <option value="Noto Sans Devanagari">Noto Sans Devanagari</option>
+        <option value="Noto Sans Arabic">Noto Sans Arabic</option>
+        <option value="Noto Sans Bengali">Noto Sans Bengali</option>
+        <option value="Noto Sans Tamil">Noto Sans Tamil</option>
+      </select>
+    </label>
+
+    <label>Koi bhi Google Font ka naam (jaise: Lobster, Anton, Kalam)
+      <div class="mini">
+        <input type="text" id="gfName" placeholder="Font ka naam">
+        <button id="gfBtn" class="small" type="button">Font lagao</button>
+      </div>
+    </label>
+
+    <label>Apni font file (.ttf, .otf, .woff)
+      <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
+    </label>
+    <output id="fontStatus" class="foot"></output>
+    <p class="note">Font ka naam Google Fonts se khud load hota hai. Agar koi naam na mile to Google Fonts par spelling check kariye.</p>
+  </section>
+
+  <section class="card page" id="view-design" aria-label="Design page">
+    <h2>Design</h2>
+
+    <div class="row">
+      <label>Text rang <input type="color" id="ink" value="#161311"></label>
+      <label>Background rang <input type="color" id="bg" value="#ffffff"></label>
+    </div>
+
+    <label>Roshni (glow) ka rang <input type="color" id="lamp" value="#e11d2e"></label>
+
+    <label>Background image (optional)
+      <input type="file" id="bgfile" accept="image/*">
+    </label>
+  </section>
+
+  <section class="card page" id="view-motion" aria-label="Motion page" hidden>
+    <h2>Motion</h2>
+    <label>Screen size (preview, photo aur frames isi size mein banenge)
+      <select id="size">
+        <option value="ls" selected>9.6 inch screen · landscape (1920 × 1200)</option>
+        <option value="pt">9.6 inch screen · portrait (1200 × 1920)</option>
+        <option value="sq">Square 1080 × 1080</option>
+      </select>
+    </label>
+    <canvas id="stage" aria-label="Motion preview"></canvas>
+    <p class="note">Word par ungli ya mouse se drag karke jagah badlein. Do ungliyan ko pinch karein, ya mouse wheel ghumayein, to word chota ya bada hoga.</p>
+    <div class="btns">
+      <output id="posInfo" class="foot"></output>
+      <button id="posReset" class="small" type="button">Jagah aur size reset karein</button>
+    </div>
+
+    <label>Timeline <output id="tTime">0.00s</output>
+      <input type="range" id="scrub" min="0" max="4" step="0.01" value="0">
+    </label>
+
+    <div class="btns">
+      <button class="primary" id="play" type="button">Play</button>
+      <button id="add" type="button">Keyframe jodiye</button>
+    </div>
+
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="loop" checked><span>Loop</span></label>
+      <label class="toggle"><input type="checkbox" id="ease" checked><span>Smooth (ease)</span></label>
+    </div>
+
+  </section>
+
+  <section class="card page" id="view-keys" aria-label="Keyframes page" hidden>
+    <h2>Keyframes aur JSON</h2>
+    <div id="rows"></div>
+
+    <div class="btns">
+      <button id="copy" type="button">Motion copy karein (JSON)</button>
+      <button id="reset" type="button">Shuru ke keyframes</button>
+    </div>
+
+    <label>Motion JSON yahan chipkaiye (artifact se copy kiya hua)
+      <textarea id="jsonIn" rows="3"></textarea>
+    </label>
+    <button id="load" type="button">JSON se motion load karein</button>
+    <output id="mStatus" class="foot"></output>
+  </section>
+
+  <section class="card page" id="view-duration" aria-label="Duration page" hidden>
+    <h2>Duration aur speed</h2>
+    <label>Duration (seconds)
+      <input type="number" id="dur" min="0.5" step="0.1" value="4">
+    </label>
+
+    <div class="vol" aria-label="Playback speed">
+      <button id="spdDown" class="small" type="button" aria-label="Dhima karein">−</button>
+      <input type="range" id="spd" min="0.25" max="4" step="0.01" value="1" aria-label="Playback speed">
+      <button id="spdUp" class="small" type="button" aria-label="Tej karein">+</button>
+    </div>
+    <div class="meter" aria-hidden="true"><span id="spdBar"></span></div>
+    <div class="btns">
+      <output id="spdOut" class="foot">Normal · 1.00x</output>
+      <button id="spdReset" class="small" type="button">Normal (1x)</button>
+    </div>
+    <p class="note">Dhima = 0.25x se 1x tak, Tej = 1x se 4x tak. Speed sirf playback ki raftaar badalti hai. Keyframes aur saved motion ka time same rehta hai.</p>
+    <output id="effDur" class="foot"></output>
+  </section>
+
+  <section class="card page" id="view-glow" aria-label="Glow page" hidden>
+    <h2>Glow scale</h2>
+    <div class="vol" aria-label="Glow scale">
+      <button id="glwDown" class="small" type="button" aria-label="Glow kam karein">−</button>
+      <input type="range" id="glw" min="0" max="3" step="0.01" value="1" aria-label="Glow scale">
+      <button id="glwUp" class="small" type="button" aria-label="Glow badhayein">+</button>
+    </div>
+    <div class="meter" aria-hidden="true"><span id="glwBar"></span></div>
+    <div class="btns">
+      <output id="glwOut" class="foot">Normal · 1.00x</output>
+      <button id="glwReset" class="small" type="button">Normal (1x)</button>
+    </div>
+    <p class="note">Glow scale saare keyframes ke glow ko ek saath badalta hai. 0x par glow bilkul nahi, 1x par keyframes jaisa, 3x par sabse zyada.</p>
+  </section>
+
+  <section class="card page" id="view-photo" aria-label="Photo page" hidden>
+    <h2>Photo aur save</h2>
+    <div class="btns">
+      <button class="primary" id="snap" type="button">Is frame ki photo banayein</button>
+      <button id="saveBtn" type="button">Gallery mein save karein</button>
+    </div>
+    <img id="photo" alt="Frame ki photo" hidden>
+    <div class="btns">
+      <button id="shareBtn" type="button">Share karein</button>
+      <button id="copyBtn" type="button">Photo copy karein</button>
+    </div>
+    <button id="textBtn" type="button">Share text copy karein</button>
+
+    <div class="row">
+      <label>Frames ki sankhya
+        <input type="number" id="nFrames" min="2" max="120" step="1" value="24">
+      </label>
+      <label>Poora motion
+        <button id="seriesBtn" type="button">Frames save karein</button>
+      </label>
+    </div>
+    <p class="note">Poore motion ke frames ek-ek karke Downloads / Gallery mein jaayenge. Browser pehli baar "multiple downloads" ki permission maange to Allow kariye.</p>
+    <output id="status" class="foot"></output>
+  </section>
+
+  <section class="card page" id="view-saves" aria-label="Saved designs page" hidden>
+    <h2>Saved designs</h2>
+    <div class="row">
+      <label>Naam
+        <input type="text" id="saveName" placeholder="jaise: Logo intro">
+      </label>
+      <label>Save
+        <button class="primary" id="saveNow" type="button">Design aur motion save karein</button>
+      </label>
+    </div>
+    <div id="savedList"></div>
+    <output id="sStatus" class="foot"></output>
+    <p class="note">Saved designs is browser mein rahenge. Doosre phone ya computer par le jaane ke liye "Motion copy" ya frame ki photo use kariye.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SIZES = { sq: [1080, 1080], ls: [1920, 1200], pt: [1200, 1920] };
+  var KEYS = ['glow', 'wt', 'x', 'y', 'scale', 'rot'];
+  var STORE_KEY = 'light-motion-saves-v1';
+  var PREVIEW_PX = 640;
+
+  function defaultKf() {
+    return [
+      { t: 0, glow: 18, wt: 700, x: 0, y: 0, scale: 1, rot: 0 },
+      { t: 2, glow: 40, wt: 900, x: 0, y: -20, scale: 1.15, rot: 0 },
+      { t: 4, glow: 18, wt: 700, x: 0, y: 0, scale: 1, rot: 0 }
+    ];
+  }
+  var DEFAULT_V = { glow: 18, wt: 700, x: 0, y: 0, scale: 1, rot: 0 };
+
+  var kf = defaultKf();
+  var bgImg = null, bgData = null;
+  var mT = 0, playing = false, lastNow = 0, dirty = true;
+  var photoBlob = null, photoUrl = null, seriesBusy = false;
+  var speed = 1; // playback ki raftaar (0.25x se 4x)
+  var glowScale = 1; // sab keyframes ke glow ka multiplier (0x se 3x)
+  var scriptFont = null, langDir = 'ltr'; // chuni hui bhasha ka script font aur disha
+  // Word ki base jagah aur size (drag, pinch, wheel se badalti hai). x/y 900-unit scale par hain.
+  var pos = { x: 0, y: 0, s: 1 };
+  function clampS(s) { return Math.max(0.2, Math.min(5, s)); }
+
+  var stage = $('stage'), sctx = stage.getContext('2d');
+
+  function say(id, m) { $(id).textContent = m; }
+  function dur() { var d = parseFloat($('dur').value); return isNaN(d) || d <= 0 ? 4 : d; }
+  function sizeOf() { return SIZES[$('size').value] || SIZES.sq; }
+  function fam() {
+    var f = ['"' + $('face').value.replace(/["\\]/g, '') + '"'];
+    if (scriptFont) f.push('"' + scriptFont + '"');
+    f.push('"Noto Sans"', 'system-ui', 'sans-serif');
+    return f.join(', ');
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function sortedKf() { return kf.slice().sort(function (a, b) { return a.t - b.t; }); }
+
+  function valuesAt(t) {
+    var list = sortedKf();
+    if (!list.length) return DEFAULT_V;
+    if (t <= list[0].t) return list[0];
+    var last = list[list.length - 1];
+    if (t >= last.t) return last;
+    for (var i = 0; i < list.length - 1; i++) {
+      var a = list[i], b = list[i + 1];
+      if (t >= a.t && t <= b.t) {
+        var k = b.t === a.t ? 1 : (t - a.t) / (b.t - a.t);
+        if ($('ease').checked) k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        var out = {};
+        KEYS.forEach(function (p) { out[p] = a[p] + (b[p] - a[p]) * k; });
+        return out;
+      }
+    }
+    return last;
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    var out = [];
+    text.split('\n').forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean);
+      var line = '';
+      words.forEach(function (w) {
+        var test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width <= maxW || !line) line = test;
+        else { out.push(line); line = w; }
+      });
+      out.push(line);
+    });
+    return out;
+  }
+
+  // Ek frame canvas par banata hai. Preview aur photo dono isi se bante hain.
+  function drawFrame(ctx, W, H, v) {
+    var text = $('text').value.trim() || '—';
+    var ink = $('ink').value, lamp = $('lamp').value, bg = $('bg').value;
+    var g = Math.min(W, H) / 1080, k = W / 900;
+    var f = fam();
+    var rtl = langDir === 'rtl' || /[\u0590-\u08FF]/.test(text);
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    if (bgImg) {
+      var s = Math.max(W / bgImg.width, H / bgImg.height);
+      ctx.drawImage(bgImg, (W - bgImg.width * s) / 2, (H - bgImg.height * s) / 2, bgImg.width * s, bgImg.height * s);
+    }
+    var grad = ctx.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, W * 0.6);
+    grad.addColorStop(0, lamp + '40');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    var size = Math.round(Math.min(W, H) * 0.22), lines = [];
+    var maxW = W * 0.86, maxH = H * 0.72;
+    for (;;) {
+      ctx.font = v.wt + ' ' + size + 'px ' + f;
+      lines = wrapLines(ctx, text, maxW);
+      var widest = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+      if ((widest <= maxW && lines.length * size * 1.2 <= maxH) || size <= 16) break;
+      size -= 8;
+    }
+
+    ctx.direction = rtl ? 'rtl' : 'ltr';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var lh = size * 1.2;
+    var gl = Math.max(0, v.glow) * g * glowScale;
+    var y0 = -((lines.length - 1) * lh) / 2;
+
+    var X = (v.x || 0) + pos.x, Y = (v.y || 0) + pos.y, S = (v.scale || 1) * pos.s;
+    ctx.translate(W / 2 + X * k, H / 2 + Y * k);
+    ctx.rotate((v.rot || 0) * Math.PI / 180);
+    ctx.scale(S, S);
+    lines.forEach(function (ln, i) {
+      var y = y0 + i * lh;
+      ctx.fillStyle = lamp;
+      ctx.shadowColor = lamp;
+      ctx.shadowBlur = gl * 1.5;
+      ctx.fillText(ln, 0, y);
+      ctx.shadowBlur = gl * 0.6;
+      ctx.fillText(ln, 0, y);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = ink;
+      ctx.fillText(ln, 0, y);
+    });
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.direction = 'ltr';
+    ctx.fillStyle = ink;
+    ctx.font = '500 ' + Math.round(Math.min(W, H) * 0.026) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('Light Share Tool', W / 2, H - Math.round(H * 0.05));
+    ctx.restore();
+  }
+
+  // ---------- Live preview ----------
+  function renderStage() {
+    var sz = sizeOf(), pw, ph;
+    if (sz[0] >= sz[1]) { pw = PREVIEW_PX; ph = Math.round(PREVIEW_PX * sz[1] / sz[0]); }
+    else { ph = PREVIEW_PX; pw = Math.round(PREVIEW_PX * sz[0] / sz[1]); }
+    if (stage.width !== pw || stage.height !== ph) { stage.width = pw; stage.height = ph; }
+    drawFrame(sctx, pw, ph, valuesAt(mT));
+  }
+
+  // ---------- Word ko drag, pinch aur wheel se badalna ----------
+  var pointers = new Map(), pinch = null;
+  function stagePt(e) {
+    var r = stage.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * stage.width / r.width, y: (e.clientY - r.top) * stage.height / r.height };
+  }
+  function pinchDist() {
+    var pts = Array.from(pointers.values());
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+  stage.addEventListener('pointerdown', function (e) {
+    try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture na mile to bhi chalega */ }
+    pointers.set(e.pointerId, stagePt(e));
+    if (pointers.size === 2) pinch = { d: pinchDist(), s: pos.s };
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    var p = stagePt(e), prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, p);
+    if (pointers.size === 1) {
+      var k = 900 / stage.width;
+      pos.x += (p.x - prev.x) * k;
+      pos.y += (p.y - prev.y) * k;
+      dirty = true;
+    } else if (pointers.size === 2 && pinch && pinch.d > 0) {
+      pos.s = clampS(pinch.s * pinchDist() / pinch.d);
+      dirty = true;
+    }
+  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+  stage.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    pos.s = clampS(pos.s * Math.exp(-e.deltaY * 0.001));
+    dirty = true;
+  }, { passive: false });
+  $('posReset').addEventListener('click', function () {
+    pos = { x: 0, y: 0, s: 1 };
+    dirty = true;
+  });
+
+  function tick(now) {
+    if (playing) {
+      var dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0;
+      mT += dt * speed;
+      var d = dur();
+      if (mT >= d) {
+        if ($('loop').checked) mT = mT % d;
+        else { mT = d; playing = false; $('play').textContent = 'Play'; }
+      }
+      dirty = true;
+    }
+    lastNow = now;
+    $('scrub').max = dur();
+    $('scrub').value = Math.min(mT, dur());
+    $('tTime').textContent = mT.toFixed(2) + 's';
+    $('effDur').textContent = 'Playback mein lagega: ' + (dur() / speed).toFixed(2) + ' s (' + dur().toFixed(2) + ' s ke motion ko ' + speed.toFixed(2) + 'x par)';
+    $('posInfo').textContent = 'Jagah: ' + Math.round(pos.x) + ', ' + Math.round(pos.y) + ' · Size: ' + Math.round(pos.s * 100) + '%';
+    if (dirty) { dirty = false; renderStage(); }
+    requestAnimationFrame(tick);
+  }
+
+  // ---------- Duration aur speed (volume jaisa control) ----------
+  function speedLabel(s) {
+    if (Math.abs(s - 1) < 0.005) return 'Normal';
+    return s < 1 ? 'Dhima' : 'Tej';
+  }
+  function setSpeed(v) {
+    v = Math.max(0.25, Math.min(4, Math.round((Number(v) || 1) * 100) / 100));
+    speed = v;
+    $('spd').value = v;
+    $('spdOut').textContent = speedLabel(v) + ' · ' + v.toFixed(2) + 'x';
+    // log scale: 0.25x = 0%, 1x = 50%, 4x = 100%
+    $('spdBar').style.width = ((Math.log2(v) + 2) / 4 * 100).toFixed(1) + '%';
+    dirty = true;
+  }
+  $('spd').addEventListener('input', function () { setSpeed($('spd').value); });
+  $('spdDown').addEventListener('click', function () { setSpeed(speed / 1.25); });
+  $('spdUp').addEventListener('click', function () { setSpeed(speed * 1.25); });
+  $('spdReset').addEventListener('click', function () { setSpeed(1); });
+
+  // ---------- Glow scale (volume jaisa control) ----------
+  function setGlowScale(v) {
+    v = Math.max(0, Math.min(3, Math.round((Number(v) || 0) * 100) / 100));
+    glowScale = v;
+    $('glw').value = v;
+    var label = v === 0 ? 'Bandh' : (Math.abs(v - 1) < 0.005 ? 'Normal' : (v < 1 ? 'Kam' : 'Zyada'));
+    $('glwOut').textContent = label + ' · ' + v.toFixed(2) + 'x';
+    $('glwBar').style.width = (v / 3 * 100).toFixed(1) + '%';
+    dirty = true;
+  }
+  $('glw').addEventListener('input', function () { setGlowScale($('glw').value); });
+  $('glwDown').addEventListener('click', function () { setGlowScale(glowScale - 0.25); });
+  $('glwUp').addEventListener('click', function () { setGlowScale(glowScale + 0.25); });
+  $('glwReset').addEventListener('click', function () { setGlowScale(1); });
+
+  $('play').addEventListener('click', function () {
+    playing = !playing;
+    if (playing && mT >= dur()) mT = 0;
+    $('play').textContent = playing ? 'Pause' : 'Play';
+  });
+
+  $('scrub').addEventListener('input', function () {
+    mT = parseFloat($('scrub').value) || 0;
+    playing = false;
+    $('play').textContent = 'Play';
+    dirty = true;
+  });
+
+  // ---------- Keyframes ----------
+  // Har parameter ka volume control: [key, naam, min, max, step, minimum value]
+  var PARAMS = [
+    ['t', 'Time (s)', 0, 10, 0.01, 0],
+    ['glow', 'Glow', 0, 60, 1, 0],
+    ['wt', 'Weight', 100, 900, 10, 1],
+    ['x', 'X (left / right)', -400, 400, 1, -Infinity],
+    ['y', 'Y (upar / neeche)', -400, 400, 1, -Infinity],
+    ['scale', 'Size', 0.2, 3, 0.01, 0.01],
+    ['rot', 'Ghumav (°)', -180, 180, 1, -Infinity]
+  ];
+
+  function fmt(v) { return Math.round(Number(v) * 100) / 100; }
+
+  function volControl(k, cfg) {
+    var p = cfg[0], lo = cfg[2], hi = cfg[3], step = cfg[4], floor = cfg[5];
+    var wrap = document.createElement('div');
+    wrap.className = 'kfp';
+
+    var top = document.createElement('div');
+    top.className = 'kfp-top';
+    var name = document.createElement('span');
+    name.textContent = cfg[1];
+    var num = document.createElement('input');
+    num.type = 'number';
+    num.step = 'any';
+    num.value = fmt(k[p]);
+    num.setAttribute('aria-label', cfg[1]);
+    top.appendChild(name);
+    top.appendChild(num);
+
+    var vol = document.createElement('div');
+    vol.className = 'vol';
+    var down = document.createElement('button');
+    down.type = 'button';
+    down.className = 'small';
+    down.textContent = '−';
+    down.setAttribute('aria-label', cfg[1] + ' kam karein');
+    var range = document.createElement('input');
+    range.type = 'range';
+    range.min = lo;
+    range.max = hi;
+    range.step = step;
+    var up = document.createElement('button');
+    up.type = 'button';
+    up.className = 'small';
+    up.textContent = '+';
+    up.setAttribute('aria-label', cfg[1] + ' badhayein');
+    vol.appendChild(down);
+    vol.appendChild(range);
+    vol.appendChild(up);
+
+    function set(v) {
+      v = Number(v);
+      if (isNaN(v)) return;
+      if (v < floor) v = floor;
+      k[p] = v;
+      range.value = Math.max(lo, Math.min(hi, v));
+      num.value = fmt(v);
+      dirty = true;
+    }
+    range.value = Math.max(lo, Math.min(hi, k[p]));
+    range.addEventListener('input', function () { set(range.value); });
+    num.addEventListener('change', function () { set(num.value); });
+    var stepSize = (hi - lo) / 20;
+    down.addEventListener('click', function () { set(fmt(k[p] - stepSize)); });
+    up.addEventListener('click', function () { set(fmt(k[p] + stepSize)); });
+
+    wrap.appendChild(top);
+    wrap.appendChild(vol);
+    return wrap;
+  }
+
+  function renderRows() {
+    var box = $('rows');
+    box.textContent = '';
+    kf.forEach(function (k, idx) {
+      var card = document.createElement('div');
+      card.className = 'kfrow';
+      var head = document.createElement('div');
+      head.className = 'kfhead';
+      var title = document.createElement('strong');
+      title.textContent = 'Keyframe ' + (idx + 1);
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'small';
+      del.textContent = '× Hatao';
+      del.addEventListener('click', function () { kf.splice(idx, 1); renderRows(); dirty = true; });
+      head.appendChild(title);
+      head.appendChild(del);
+      card.appendChild(head);
+      PARAMS.forEach(function (cfg) { card.appendChild(volControl(k, cfg)); });
+      box.appendChild(card);
+    });
+  }
+
+  $('add').addEventListener('click', function () {
+    var v = valuesAt(mT), nk = { t: Math.round(mT * 100) / 100 };
+    KEYS.forEach(function (p) { nk[p] = v[p]; });
+    kf.push(nk);
+    renderRows();
+    dirty = true;
+  });
+
+  $('reset').addEventListener('click', function () {
+    kf = defaultKf();
+    renderRows();
+    dirty = true;
+  });
+
+  function motionData() {
+    return {
+      duration: dur(), smooth: $('ease').checked, loop: $('loop').checked,
+      speed: speed, glowScale: glowScale, base: { x: pos.x, y: pos.y, s: pos.s }, keyframes: sortedKf()
+    };
+  }
+
+  function applyMotion(m) {
+    if (!m || !Array.isArray(m.keyframes)) throw new Error('keyframes nahi mile');
+    if (m.base) {
+      pos = { x: Number(m.base.x) || 0, y: Number(m.base.y) || 0, s: clampS(Number(m.base.s) || 1) };
+    } else {
+      pos = { x: 0, y: 0, s: 1 };
+    }
+    var list = m.keyframes.map(function (k) {
+      var o = { t: Math.max(0, Number(k.t) || 0) };
+      KEYS.forEach(function (p) { o[p] = Number(k[p]) || 0; });
+      o.wt = Math.max(1, o.wt);
+      o.scale = Math.max(0.01, o.scale);
+      return o;
+    });
+    if (!list.length) throw new Error('Kam se kam ek keyframe chahiye');
+    kf = list;
+    if (m.duration) $('dur').value = Math.max(0.5, Number(m.duration) || 4);
+    if (typeof m.smooth === 'boolean') $('ease').checked = m.smooth;
+    if (typeof m.loop === 'boolean') $('loop').checked = m.loop;
+    setSpeed(m.speed != null ? m.speed : 1);
+    setGlowScale(m.glowScale != null ? m.glowScale : 1);
+    renderRows();
+    dirty = true;
+  }
+
+  $('copy').addEventListener('click', function () {
+    var txt = JSON.stringify(motionData(), null, 2);
+    if (!navigator.clipboard) { say('mStatus', 'Copy is browser mein chalu nahi hai. Neeche wale box mein khud copy kariye.'); return; }
+    navigator.clipboard.writeText(txt).then(
+      function () { say('mStatus', 'Motion copy ho gaya.'); },
+      function () { say('mStatus', 'Copy nahi ho paya.'); }
+    );
+  });
+
+  $('load').addEventListener('click', function () {
+    var raw = $('jsonIn').value.trim();
+    if (!raw) { say('mStatus', 'Pehle JSON chipkaiye.'); return; }
+    try {
+      applyMotion(JSON.parse(raw));
+      say('mStatus', 'Motion load ho gaya.');
+    } catch (e) {
+      say('mStatus', 'JSON theek nahi hai: ' + e.message);
+    }
+  });
+
+  // ---------- Photo, save, share ----------
+  function makePhotoBlob(t) {
+    var sz = sizeOf(), c = document.createElement('canvas');
+    c.width = sz[0];
+    c.height = sz[1];
+    return ensureFont().then(function () {
+      drawFrame(c.getContext('2d'), sz[0], sz[1], valuesAt(t));
+      return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+    });
+  }
+
+  function showPhoto(b, t) {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoBlob = b;
+    photoUrl = URL.createObjectURL(b);
+    $('photo').src = photoUrl;
+    $('photo').hidden = false;
+    say('status', t.toFixed(2) + 's par frame ki photo taiyar hai.');
+  }
+
+  function download(blob, name) {
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  }
+
+  function shareText() {
+    var d = motionData();
+    return 'Light: ' + $('text').value + '\n' +
+      'Font: ' + $('face').value + ' · Size: ' + $('size').value + '\n' +
+      'Rang: ' + $('ink').value + ' / ' + $('bg').value + ' · Roshni: ' + $('lamp').value + '\n' +
+      'Motion: ' + d.duration + 's · ' + d.keyframes.length + ' keyframes';
+  }
+
+  $('snap').addEventListener('click', async function () {
+    say('status', 'Photo ban rahi hai...');
+    var t = mT, b = await makePhotoBlob(t);
+    if (!b) { say('status', 'Photo nahi ban paayi.'); return; }
+    showPhoto(b, t);
+  });
+
+  $('saveBtn').addEventListener('click', async function () {
+    var t = mT, b = await makePhotoBlob(t);
+    if (!b) { say('status', 'Photo nahi ban paayi.'); return; }
+    showPhoto(b, t);
+    download(b, 'light-' + Math.round(t * 100) + 'cs-' + Date.now() + '.png');
+    say('status', 'Download shuru hua. Phone ki Downloads / Gallery mein milegi.');
+  });
+
+  $('shareBtn').addEventListener('click', async function () {
+    var t = mT, b = await makePhotoBlob(t);
+    if (!b) return;
+    showPhoto(b, t);
+    var file = new File([b], 'light.png', { type: 'image/png' });
+    var data = { title: 'Light', text: shareText() };
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share(Object.assign({ files: [file] }, data));
+        say('status', 'Share ho gaya.');
+      } else if (navigator.share) {
+        await navigator.share(data);
+        say('status', 'Share ho gaya (sirf text).');
+      } else {
+        say('status', 'Share is browser mein nahi hai. "Gallery mein save karein" se save karke bhejiye.');
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') say('status', 'Share nahi ho paya. "Gallery mein save karein" se save karke bhejiye.');
+    }
+  });
+
+  $('copyBtn').addEventListener('click', async function () {
+    var t = mT, b = await makePhotoBlob(t);
+    if (!b) return;
+    showPhoto(b, t);
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+      say('status', 'Photo clipboard par copy ho gayi.');
+    } catch (e) {
+      say('status', 'Photo copy nahi ho payi. "Gallery mein save karein" use kariye.');
+    }
+  });
+
+  $('textBtn').addEventListener('click', async function () {
+    try {
+      await navigator.clipboard.writeText(shareText());
+      say('status', 'Text copy ho gaya.');
+    } catch (e) {
+      say('status', 'Text copy nahi ho paya.');
+    }
+  });
+
+  $('seriesBtn').addEventListener('click', async function () {
+    if (seriesBusy) return;
+    var n = Math.max(2, Math.min(120, parseInt($('nFrames').value, 10) || 24));
+    var d = dur(), stamp = Date.now();
+    seriesBusy = true;
+    try {
+      for (var i = 0; i < n; i++) {
+        var t = (i / n) * d;
+        say('status', 'Frame ' + (i + 1) + ' / ' + n + ' save ho raha hai...');
+        var b = await makePhotoBlob(t);
+        if (!b) break;
+        download(b, 'light-motion-' + stamp + '-' + String(i + 1).padStart(3, '0') + '.png');
+        await sleep(700);
+      }
+      say('status', n + ' frames ke downloads shuru ho gaye. Downloads / Gallery check kariye.');
+    } finally {
+      seriesBusy = false;
+    }
+  });
+
+  // ---------- Background image ----------
+  function downscale(file, max) {
+    return new Promise(function (ok, bad) {
+      var src = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, max / Math.max(im.width, im.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * s));
+        c.height = Math.max(1, Math.round(im.height * s));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(src);
+        ok(c.toDataURL('image/jpeg', 0.85));
+      };
+      im.onerror = function () { URL.revokeObjectURL(src); bad(new Error('image')); };
+      im.src = src;
+    });
+  }
+
+  function setBg(url) {
+    bgData = url || null;
+    if (!bgData) { bgImg = null; dirty = true; return; }
+    var im = new Image();
+    im.onload = function () { bgImg = im; dirty = true; };
+    im.src = bgData;
+  }
+
+  $('bgfile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) { setBg(null); return; }
+    downscale(f, 1280).then(setBg).catch(function () { say('status', 'Background image nahi khul paayi.'); });
+  });
+
+  ['text', 'face', 'size', 'ink', 'bg', 'lamp', 'dur', 'loop', 'ease'].forEach(function (id) {
+    var el = $(id);
+    var refresh = function () {
+      dirty = true;
+      ensureFont().then(function () { dirty = true; });
+    };
+    el.addEventListener('input', refresh);
+    el.addEventListener('change', refresh);
+  });
+
+  // ---------- Saved designs ----------
+  function readSaves() {
+    try {
+      var a = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+
+  function writeSaves(a) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(a)); return true; }
+    catch (e) { return false; }
+  }
+
+  function renderSaves() {
+    var box = $('savedList');
+    box.textContent = '';
+    var list = readSaves();
+    if (!list.length) {
+      var p = document.createElement('p');
+      p.className = 'note';
+      p.textContent = 'Abhi koi save nahi hai.';
+      box.appendChild(p);
+      return;
+    }
+    list.forEach(function (it, idx) {
+      var row = document.createElement('div');
+      row.className = 'save-item';
+      var info = document.createElement('div');
+      var nm = document.createElement('strong');
+      nm.textContent = it.name || 'Bina naam';
+      var meta = document.createElement('div');
+      meta.className = 'note';
+      meta.textContent = ((it.design && it.design.text) || '') + ' · ' + ((it.motion && it.motion.duration) || '') + 's';
+      info.appendChild(nm);
+      info.appendChild(meta);
+      var btns = document.createElement('div');
+      btns.className = 'mini';
+      var ld = document.createElement('button');
+      ld.type = 'button';
+      ld.className = 'small';
+      ld.textContent = 'Load';
+      ld.addEventListener('click', function () { loadSave(it); });
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'small';
+      rm.textContent = 'Hatao';
+      rm.addEventListener('click', function () {
+        if (!confirm('"' + (it.name || 'Bina naam') + '" hatana hai?')) return;
+        var a = readSaves();
+        a.splice(idx, 1);
+        writeSaves(a);
+        renderSaves();
+      });
+      btns.appendChild(ld);
+      btns.appendChild(rm);
+      row.appendChild(info);
+      row.appendChild(btns);
+      box.appendChild(row);
+    });
+  }
+
+  function loadSave(it) {
+    var d = it.design || {};
+    if (d.text != null) $('text').value = d.text;
+    if (d.lang) setLang(d.lang);
+    if (d.face) ensureFace(d.face);
+    if (d.size) $('size').value = d.size;
+    if (d.ink) $('ink').value = d.ink;
+    if (d.bg) $('bg').value = d.bg;
+    if (d.lamp) $('lamp').value = d.lamp;
+    $('bgfile').value = '';
+    setBg(d.img || null);
+    try {
+      applyMotion(it.motion);
+    } catch (e) {
+      say('sStatus', 'Motion load nahi hua: ' + e.message);
+      return;
+    }
+    ensureFont().then(function () { dirty = true; });
+    dirty = true;
+    say('sStatus', '"' + (it.name || 'Bina naam') + '" load ho gaya.');
+  }
+
+  $('saveNow').addEventListener('click', function () {
+    var list = readSaves();
+    var name = $('saveName').value.trim() || ('Design ' + (list.length + 1));
+    var entry = {
+      name: name,
+      at: new Date().toISOString(),
+      design: {
+        text: $('text').value,
+        face: $('face').value,
+        size: $('size').value,
+        ink: $('ink').value,
+        bg: $('bg').value,
+        lamp: $('lamp').value,
+        lang: $('lang').value,
+        img: bgData || null
+      },
+      motion: motionData()
+    };
+    list.unshift(entry);
+    if (writeSaves(list)) {
+      $('saveName').value = '';
+      renderSaves();
+      say('sStatus', '"' + name + '" save ho gaya.');
+    } else {
+      say('sStatus', 'Save nahi ho paya (browser mein jagah kam ho sakti hai). Chhoti background image lijiye ya purane saves hatayein.');
+    }
+  });
+
+  // ---------- Text, font aur bhasha ----------
+  var LANGS = [
+    ['hi', 'Hindi · हिन्दी', 'Noto Sans Devanagari', 'ltr', 'रोशनी'],
+    ['mr', 'Marathi · मराठी', 'Noto Sans Devanagari', 'ltr', 'उजेड'],
+    ['ne', 'Nepali · नेपाली', 'Noto Sans Devanagari', 'ltr', 'उज्यालो'],
+    ['sa', 'Sanskrit · संस्कृतम्', 'Noto Sans Devanagari', 'ltr', 'प्रकाशः'],
+    ['bn', 'Bengali · বাংলা', 'Noto Sans Bengali', 'ltr', 'আলো'],
+    ['gu', 'Gujarati · ગુજરાતી', 'Noto Sans Gujarati', 'ltr', 'અજવાળું'],
+    ['pa', 'Punjabi · ਪੰਜਾਬੀ', 'Noto Sans Gurmukhi', 'ltr', 'ਰੋਸ਼ਨੀ'],
+    ['or', 'Odia · ଓଡ଼ିଆ', 'Noto Sans Oriya', 'ltr', 'ଆଲୋକ'],
+    ['ta', 'Tamil · தமிழ்', 'Noto Sans Tamil', 'ltr', 'ஒளி'],
+    ['te', 'Telugu · తెలుగు', 'Noto Sans Telugu', 'ltr', 'వెలుగు'],
+    ['kn', 'Kannada · ಕನ್ನಡ', 'Noto Sans Kannada', 'ltr', 'ಬೆಳಕು'],
+    ['ml', 'Malayalam · മലയാളം', 'Noto Sans Malayalam', 'ltr', 'വെളിച്ചം'],
+    ['si', 'Sinhala · සිංහල', 'Noto Sans Sinhala', 'ltr', 'එළිය'],
+    ['ur', 'Urdu · اردو', 'Noto Sans Arabic', 'rtl', 'روشنی'],
+    ['ar', 'Arabic · العربية', 'Noto Sans Arabic', 'rtl', 'نور'],
+    ['fa', 'Persian · فارسی', 'Noto Sans Arabic', 'rtl', 'نور'],
+    ['ps', 'Pashto · پښتو', 'Noto Sans Arabic', 'rtl', 'رڼا'],
+    ['ckb', 'Kurdish (Sorani) · کوردی', 'Noto Sans Arabic', 'rtl', 'ڕووناکی'],
+    ['he', 'Hebrew · עברית', 'Noto Sans Hebrew', 'rtl', 'אור'],
+    ['th', 'Thai · ไทย', 'Noto Sans Thai', 'ltr', 'แสงสว่าง'],
+    ['lo', 'Lao · ລາວ', 'Noto Sans Lao', 'ltr', 'ແສງສະຫວ່າງ'],
+    ['km', 'Khmer · ខ្មែរ', 'Noto Sans Khmer', 'ltr', 'ពន្លឺ'],
+    ['my', 'Burmese · မြန်မာ', 'Noto Sans Myanmar', 'ltr', 'အလင်း'],
+    ['am', 'Amharic · አማርኛ', 'Noto Sans Ethiopic', 'ltr', 'ብርሃን'],
+    ['hy', 'Armenian · Հայերեն', 'Noto Sans Armenian', 'ltr', 'Լույս'],
+    ['ka', 'Georgian · ქართული', 'Noto Sans Georgian', 'ltr', 'ნათება'],
+    ['bo', 'Tibetan · བོད་ཡིག', 'Noto Sans Tibetan', 'ltr', 'འོད'],
+    ['ja', 'Japanese · 日本語', 'Noto Sans JP', 'ltr', '光'],
+    ['ko', 'Korean · 한국어', 'Noto Sans KR', 'ltr', '빛'],
+    ['zh', 'Chinese (Simplified) · 中文', 'Noto Sans SC', 'ltr', '光'],
+    ['zh-TW', 'Chinese (Traditional) · 繁體中文', 'Noto Sans TC', 'ltr', '光'],
+    ['ru', 'Russian · русский', '', 'ltr', 'Свет'],
+    ['uk', 'Ukrainian · українська', '', 'ltr', 'Світло'],
+    ['mn', 'Mongolian (Cyrillic) · Монгол', '', 'ltr', 'Гэрэл'],
+    ['el', 'Greek · Ελληνικά', '', 'ltr', 'Φως'],
+    ['tr', 'Turkish · Türkçe', '', 'ltr', 'Işık'],
+    ['vi', 'Vietnamese · Tiếng Việt', '', 'ltr', 'Ánh sáng'],
+    ['id', 'Indonesian · Bahasa Indonesia', '', 'ltr', 'Cahaya'],
+    ['ms', 'Malay · Bahasa Melayu', '', 'ltr', 'Cahaya'],
+    ['fil', 'Filipino · Tagalog', '', 'ltr', 'Liwanag'],
+    ['en', 'English', '', 'ltr', 'Light'],
+    ['es', 'Spanish · Español', '', 'ltr', 'Luz'],
+    ['fr', 'French · Français', '', 'ltr', 'Lumière'],
+    ['de', 'German · Deutsch', '', 'ltr', 'Licht'],
+    ['pt', 'Portuguese · Português', '', 'ltr', 'Luz'],
+    ['it', 'Italian · Italiano', '', 'ltr', 'Luce'],
+    ['sw', 'Swahili · Kiswahili', '', 'ltr', 'Mwanga'],
+    ['ha', 'Hausa', '', 'ltr', 'Haske'],
+    ['yo', 'Yoruba · Yorùbá', '', 'ltr', 'Ìmọ́lẹ̀'],
+    ['zu', 'Zulu · isiZulu', '', 'ltr', 'Ukukhanya']
+  ];
+
+  var FONT_PRESETS = [
+    'Lobster', 'Anton', 'Dancing Script', 'Abril Fatface', 'Permanent Marker', 'Press Start 2P',
+    'Monoton', 'Bungee', 'Audiowide', 'Cinzel', 'Great Vibes', 'Satisfy', 'Shadows Into Light',
+    'Teko', 'Oswald', 'Montserrat', 'Poppins', 'Roboto', 'Merriweather', 'Kalam', 'Baloo 2', 'Hind'
+  ];
+
+  var gfLoaded = {}, localFonts = {};
+
+  function hasOption(sel, v) {
+    return Array.prototype.some.call(sel.options, function (o) { return o.value === v; });
+  }
+  function addOpt(sel, v) {
+    var o = document.createElement('option');
+    o.value = v;
+    o.textContent = v;
+    sel.appendChild(o);
+  }
+  function populateLangs() {
+    var sel = $('lang');
+    sel.textContent = '';
+    LANGS.forEach(function (L) {
+      var o = document.createElement('option');
+      o.value = L[0];
+      o.textContent = L[1];
+      sel.appendChild(o);
+    });
+  }
+  function populateFonts() {
+    var sel = $('face');
+    FONT_PRESETS.forEach(function (n) { if (!hasOption(sel, n)) addOpt(sel, n); });
+  }
+
+  function setLang(code) {
+    var L = LANGS.filter(function (x) { return x[0] === code; })[0] || LANGS[0];
+    scriptFont = L[2] || null;
+    langDir = L[3];
+    $('lang').value = L[0];
+    $('text').dir = langDir;
+    $('text').placeholder = L[4];
+    say('langNote', 'Script font: ' + (scriptFont || 'Noto Sans (default)') + ' · Likhne ki disha: ' +
+      (langDir === 'rtl' ? 'daayein se baayein' : 'baayein se daayein'));
+    dirty = true;
+    ensureFont().then(function () { dirty = true; });
+  }
+
+  // Google Font ko naam se load karta hai (ek baar hi).
+  function loadGoogleFont(name) {
+    name = (name || '').trim();
+    if (!name || !/^[A-Za-z0-9][A-Za-z0-9 ]{0,59}$/.test(name)) return Promise.resolve();
+    if (gfLoaded[name]) return gfLoaded[name];
+    var q = name.replace(/ +/g, '+');
+    gfLoaded[name] = new Promise(function (ok) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=' + q + ':wght@100..900&display=swap';
+      link.onload = ok;
+      link.onerror = function () {
+        // weight range na mile to simple link se dobara try
+        var l2 = document.createElement('link');
+        l2.rel = 'stylesheet';
+        l2.href = 'https://fonts.googleapis.com/css2?family=' + q + '&display=swap';
+        l2.onload = ok;
+        l2.onerror = ok;
+        document.head.appendChild(l2);
+      };
+      document.head.appendChild(link);
+    }).then(function () {
+      return document.fonts.load('700 40px "' + name + '"');
+    }).catch(function () {});
+    return gfLoaded[name];
+  }
+
+  function ensureFont() {
+    var jobs = [];
+    var face = $('face').value;
+    if (face && !localFonts[face]) jobs.push(loadGoogleFont(face));
+    if (scriptFont) jobs.push(loadGoogleFont(scriptFont));
+    return Promise.all(jobs).catch(function () {});
+  }
+
+  function ensureFace(name) {
+    if (!hasOption($('face'), name)) addOpt($('face'), name);
+    $('face').value = name;
+    return ensureFont();
+  }
+
+  $('lang').addEventListener('change', function () { setLang($('lang').value); });
+  $('sampleBtn').addEventListener('click', function () {
+    var L = LANGS.filter(function (x) { return x[0] === $('lang').value; })[0] || LANGS[0];
+    $('text').value = L[4];
+    dirty = true;
+  });
+  $('face').addEventListener('change', function () { ensureFace($('face').value); });
+  $('gfBtn').addEventListener('click', function () {
+    var name = $('gfName').value.trim();
+    if (!/^[A-Za-z0-9][A-Za-z0-9 ]{0,59}$/.test(name)) {
+      say('fontStatus', 'Font ke naam mein sirf letters, numbers aur space chalenge.');
+      return;
+    }
+    say('fontStatus', name + ' load ho raha hai...');
+    ensureFace(name).then(function () {
+      $('gfName').value = '';
+      say('fontStatus', name + ' laga diya. Agar na dikhe to Google Fonts par spelling check kariye.');
+      dirty = true;
+    });
+  });
+  $('fontFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var base = f.name.replace(/\.[^.]+$/, '').replace(/["\\]/g, '').slice(0, 30);
+    var name = 'File ' + (Object.keys(localFonts).length + 1) + ' · ' + base;
+    var ff = new FontFace(name, 'url(' + URL.createObjectURL(f) + ')');
+    ff.load().then(function (loaded) {
+      document.fonts.add(loaded);
+      localFonts[name] = true;
+      addOpt($('face'), name);
+      $('face').value = name;
+      say('fontStatus', name + ' laga diya.');
+      dirty = true;
+    }).catch(function () {
+      say('fontStatus', 'Ye font file nahi khul paayi.');
+    });
+  });
+
+  // ---------- Pages (har tool ka alag page, #hash se) ----------
+  var VIEWS = ['text', 'design', 'motion', 'duration', 'glow', 'keys', 'photo', 'saves'];
+  function showView() {
+    var h = (location.hash || '').replace('#', '');
+    if (VIEWS.indexOf(h) < 0) h = 'text';
+    VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== h; });
+    document.querySelectorAll('.tabs a').forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('href') === '#' + h);
+    });
+    dirty = true;
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', showView);
+
+  // ---------- Start ----------
+  setSpeed(1);
+  setGlowScale(1);
+  populateLangs();
+  populateFonts();
+  setLang('hi');
+  showView();
+  renderRows();
+  renderSaves();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty = true; });
+  ensureFont().then(function () { dirty = true; });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
