@@ -2,12 +2,24 @@
   "background_color": "#ffffff",
   "dir": "ltr",
   "display": "standalone",
-  "name": "fahadtechnolgytech-png.github",
+  "name": "Fahad Technology Tech",
   "orientation": "any",
   "scope": "/",
-  "short_name": "fahadtechnolgytech-png.github",
-  "start_url": "/",
+  "short_name": "Fahad Tech",
+  "start_url": "https://fahadtechnolgytech-png.github.io/index.html/",
   "theme_color": "#ffffff",
   "id": "fahadtechnolgytech@gmail.com",
-  "description": "Tech web app by fahad technolgy tech"
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "description": "Tech web app by Fahad Technology Tech"
 }
