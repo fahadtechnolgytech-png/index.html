@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "fahadtechnolgytech-png.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "fahadtechnolgytech-png.github",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "fahadtechnolgytech@gmail.com",
+  "description": "Tech web app by fahad technolgy tech"
+}
